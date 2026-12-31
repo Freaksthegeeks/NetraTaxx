@@ -1,0 +1,45 @@
+
+# API Keys and Environment Secrets
+.env
+.env.*
+!.env.example
+secrets.toml
+.streamlit/secrets.toml
+**/.streamlit/secrets.toml
+
+# Local encryption key, account store and upload database
+/data/secure/
+/data/users.json
+/data/uploads/
+/data/logs/
+/data/temp_graphs/
+/datasets/generated/
+/docs/reports/private/
+/archive/local-history/
+/archive/react-client/node_modules/
+/archive/react-client/dist/
+/frontend/static/react/
+*.egg-info/
+.pytest_cache/
+
+# Python Cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual Environments
+venv/
+.venv/
+env/
+big/
+
+# IDE Settings
+.vscode/
+.idea/
+
+# OS Files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

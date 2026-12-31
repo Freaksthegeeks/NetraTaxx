@@ -1,0 +1,21 @@
+services:
+  netrataxx:
+    build: .
+    ports:
+      - "127.0.0.1:5000:5000"
+    env_file:
+      - path: ./.env
+        required: false
+    environment:
+      NETRATAX_HOST: "0.0.0.0"
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./datasets:/app/datasets:ro
+      - ./docs/reports/private:/app/docs/reports/private
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:5000/login', timeout=5).close()"]
+      interval: 30s
+      timeout: 10s
+      start_period: 2m
+      retries: 3

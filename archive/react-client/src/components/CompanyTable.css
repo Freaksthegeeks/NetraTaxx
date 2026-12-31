@@ -1,0 +1,190 @@
+/* Company Table - Premium Design */
+.company-table-container {
+  background: #FFFFFF;
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 4px 12px rgba(22, 22, 22, 0.08);
+  border: 1px solid rgba(47, 65, 86, 0.08);
+  overflow: hidden;
+}
+
+.table-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--soft-pearl-dark);
+}
+
+.table-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.table-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.company-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.company-table thead {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%);
+}
+
+.company-table th {
+  padding: 14px 18px;
+  text-align: left;
+  font-weight: 600;
+  color: var(--soft-pearl);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.company-table th:first-child {
+  border-radius: 10px 0 0 0;
+}
+
+.company-table th:last-child {
+  border-radius: 0 10px 0 0;
+}
+
+.company-table td {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--soft-pearl-dark);
+  color: var(--obsidian-black);
+  font-size: 14px;
+  transition: background-color 0.2s ease;
+}
+
+.company-table tbody tr {
+  transition: all 0.2s ease;
+}
+
+.company-table tbody tr:hover {
+  background: var(--soft-pearl);
+}
+
+.company-table tbody tr:hover td {
+  color: var(--navy);
+}
+
+.company-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Risk Level Badges */
+.risk-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.risk-badge.high {
+  background: rgba(113, 0, 20, 0.1);
+  color: var(--crimson-depth);
+}
+
+.risk-badge.medium {
+  background: rgba(179, 143, 91, 0.15);
+  color: var(--warm-sand-dark);
+}
+
+.risk-badge.low {
+  background: rgba(45, 139, 87, 0.1);
+  color: var(--success);
+}
+
+/* Score Bar */
+.score-bar {
+  width: 100%;
+  height: 6px;
+  background: var(--soft-pearl-dark);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.score-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.5s ease;
+}
+
+.score-fill.high {
+  background: linear-gradient(90deg, var(--crimson-depth), var(--crimson-light));
+}
+
+.score-fill.medium {
+  background: linear-gradient(90deg, var(--warm-sand-dark), var(--warm-sand));
+}
+
+.score-fill.low {
+  background: linear-gradient(90deg, var(--success-dark), var(--success));
+}
+
+/* Action Button */
+.action-btn {
+  background: var(--soft-pearl);
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--navy);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.action-btn:hover {
+  background: var(--navy);
+  color: var(--soft-pearl);
+  transform: translateY(-1px);
+}
+
+/* Pagination */
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--soft-pearl-dark);
+}
+
+.page-btn {
+  background: var(--soft-pearl);
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--navy);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.page-btn:hover,
+.page-btn.active {
+  background: var(--navy);
+  color: var(--soft-pearl);
+}
+
+.page-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

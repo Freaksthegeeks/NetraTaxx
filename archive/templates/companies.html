@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NETRATAX - Companies</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/company-tooltips.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/navy-override.css') }}">
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+<body data-theme="light">
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">
+                <div class="navbar-logo">👁️</div>
+                <h1>NETRATAX</h1>
+            </div>
+            <ul class="navbar-menu">
+                <li><a href="/landing" class="nav-link">Home</a></li>
+                <li><a href="/dashboard" class="nav-link">Dashboard</a></li>
+                <li><a href="/upload" class="nav-link">Upload</a></li>
+                <li><a href="/fraud-analysis.html" class="nav-link active">Fraud Analysis</a></li>
+                <li><a href="/advanced-analytics" class="nav-link">Advanced Analytics</a></li>
+                <li><a href="/chatbot" class="nav-link">AI Assistant</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+                    <span class="theme-icon-light">☀️</span>
+                    <span class="theme-icon-dark">🌙</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Page Header -->
+        <div class="dashboard-header">
+            <h2>Company Fraud Analysis</h2>
+            <p>Search and analyze individual companies for fraud risk using Graph Neural Networks</p>
+        </div>
+
+        <!-- Filters Section -->
+        <div class="card">
+            <div class="filter-group">
+                <label for="riskThreshold">Risk Threshold:</label>
+                <input type="range" id="riskThreshold" min="0" max="1" step="0.05" value="0.5">
+                <span id="thresholdValue">0.50</span>
+            </div>
+
+            <div class="filter-group">
+                <label for="locationFilter">Location:</label>
+                <select id="locationFilter" multiple>
+                    <option value="">All Locations</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="companySearch">Search Company ID:</label>
+                <input type="text" id="companySearch" placeholder="Enter company ID">
+            </div>
+
+            <button id="applyFilters" class="btn btn-primary">Apply Filters</button>
+            <button id="resetFilters" class="btn btn-secondary">Reset</button>
+        </div>
+
+        <!-- Statistics Row -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-label">Total Companies:</span>
+                <span class="stat-value" id="totalCompanies">-</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">High-Risk:</span>
+                <span class="stat-value" id="highRiskCount">-</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Medium-Risk:</span>
+                <span class="stat-value" id="mediumRiskCount">-</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Low-Risk:</span>
+                <span class="stat-value" id="lowRiskCount">-</span>
+            </div>
+        </div>
+
+        <!-- Companies Table -->
+        <div class="card">
+            <h3>High-Risk Companies</h3>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>GSTIN</th>
+                            <th>Company Name</th>
+                            <th>Location</th>
+                            <th>Turnover</th>
+                            <th>Fraud Probability</th>
+                            <th>Risk Level</th>
+                            <th>Invoices</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="companiesTableBody">
+                        <tr>
+                            <td colspan="8" class="text-center">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Company Detail Modal -->
+        <div id="companyModal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <div id="companyDetail"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/backend-status-checker.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/ui-enhancements.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/companies.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NETRATAX - AI Chatbox</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/navy-override.css') }}">
+</head>
+<body data-theme="light">
+  <nav class="navbar">
+    <div class="navbar-container">
+        <div class="navbar-brand">
+          <div class="navbar-logo">👁️</div>
+          <h1>NETRATAX</h1>
+        </div>
+      <ul class="navbar-menu">
+        <li><a href="/landing" class="nav-link">Home</a></li>
+        <li><a href="/dashboard" class="nav-link">Dashboard</a></li>
+        <li><a href="/companies" class="nav-link">Companies</a></li>
+        <li><a href="/advanced-analytics" class="nav-link">Advanced Analytics</a></li>
+        <li><a href="/upload" class="nav-link">Upload</a></li>
+        <li><a href="/chatbot" class="nav-link active">Chatbox</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+          <span class="theme-icon-light">☀️</span>
+          <span class="theme-icon-dark">🌙</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="dashboard-header">
+      <h2>AI Fraud Detection Assistant</h2>
+      <p>Ask questions about companies, invoices, fraud patterns, and tax compliance powered by Graph Neural Networks</p>
+    </div>
+
+    <div class="card" style="height: 70vh; display: flex; flex-direction: column;">
+      <div class="chat-messages" id="chatMessages" style="flex: 1; overflow-y: auto; padding: 1.5rem; background: var(--bg-secondary); border-radius: 12px; margin-bottom: 1rem;">
+        <div class="message bot-message" style="background: var(--bg-card); padding: 1rem; border-radius: 12px; margin-bottom: 1rem; border-left: 4px solid var(--navy);">
+          <strong>AI Assistant:</strong> Hello! I'm your NETRATAX Fraud Detection Assistant powered by Graph Neural Networks. Ask me questions about companies, invoices, fraud patterns, or tax compliance.
+        </div>
+      </div>
+      <div class="chat-input" style="display: flex; gap: 1rem;">
+        <input type="text" id="userInput" placeholder="Ask a question about GST data..." style="flex: 1; padding: 0.75rem 1rem; border: 2px solid var(--border-color); border-radius: 8px; background: var(--bg-primary); color: var(--text-primary);">
+        <button id="sendButton" class="btn btn-primary">Send</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Quick Actions:</h3>
+      <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem;">
+        <button class="btn btn-secondary quick-action-btn" data-query="Show me the top 5 companies with the highest fraud probability">Top Fraud Companies</button>
+        <button class="btn btn-secondary quick-action-btn" data-query="List invoices above ₹1,00,000 sorted by value">High Value Invoices</button>
+        <button class="btn btn-secondary quick-action-btn" data-query="Show fraud distribution by location/state">Fraud by Location</button>
+        <button class="btn btn-secondary quick-action-btn" data-query="Which companies have claimed the most ITC? Show top 5">ITC Analysis</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Chat functionality
+    const chatMessages = document.getElementById('chatMessages');
+    const userInput = document.getElementById('userInput');
+    const sendButton = document.getElementById('sendButton');
+
+    // Function to add message to chat
+    function addMessage(role, content) {
+      const messageDiv = document.createElement('div');
+      messageDiv.className = `message ${role}-message`;
+      messageDiv.style.cssText = role === 'user' 
+        ? 'background: linear-gradient(135deg, var(--navy), var(--crimson-depth)); color: white; padding: 1rem; border-radius: 12px; margin-bottom: 1rem; margin-left: auto; max-width: 80%;'
+        : 'background: var(--bg-card); padding: 1rem; border-radius: 12px; margin-bottom: 1rem; border-left: 4px solid var(--navy); max-width: 80%;';
+      messageDiv.innerHTML = `<strong>${role === 'user' ? 'You' : 'AI Assistant'}:</strong> ${content}`;
+      chatMessages.appendChild(messageDiv);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    // Function to send message to backend
+    async function sendMessage(message) {
+      try {
+        const response = await fetch('/api/chatbot', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ message: message })
+        });
+        
+        const data = await response.json();
+        if (response.ok) {
+          addMessage('bot', data.response);
+        } else {
+          addMessage('bot', `Error: ${data.error}`);
+        }
+      } catch (error) {
+        addMessage('bot', `Error: ${error.message}`);
+      }
+    }
+
+    // Event listener for send button
+    sendButton.addEventListener('click', () => {
+      const message = userInput.value.trim();
+      if (message) {
+        addMessage('user', message);
+        sendMessage(message);
+        userInput.value = '';
+      }
+    });
+
+    // Event listener for Enter key
+    userInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        sendButton.click();
+      }
+    });
+
+    // Event listeners for quick action buttons
+    document.querySelectorAll('.quick-action-btn').forEach(button => {
+      button.addEventListener('click', () => {
+        const query = button.getAttribute('data-query');
+        addMessage('user', query);
+        sendMessage(query);
+      });
+    });
+  </script>
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/ui-enhancements.js') }}"></script>
+</body>
+</html>

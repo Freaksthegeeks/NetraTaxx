@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Data - NETRATAX</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/navy-override.css') }}">
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+<body data-theme="light">
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">
+                <div class="navbar-logo">👁️</div>
+                <h1>NETRATAX</h1>
+            </div>
+            <ul class="navbar-menu">
+                <li><a href="/landing" class="nav-link">Home</a></li>
+                <li><a href="/dashboard" class="nav-link">Dashboard</a></li>
+                <li><a href="/companies" class="nav-link">Companies</a></li>
+                <li><a href="/advanced-analytics" class="nav-link">Advanced Analytics</a></li>
+                <li><a href="/upload" class="nav-link active">Upload</a></li>
+                <li><a href="/chatbot" class="nav-link">Chatbox</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+                    <span class="theme-icon-light">☀️</span>
+                    <span class="theme-icon-dark">🌙</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="dashboard-header">
+            <h2>📤 Upload Datasets</h2>
+            <p>Upload company data (nodes) and invoice transactions (edges) to train the fraud detection model</p>
+        </div>
+
+        <form id="upload-form" enctype="multipart/form-data">
+            <div class="charts-row">
+                <!-- Companies CSV (Nodes) -->
+                <div class="card">
+                    <div class="upload-icon">📊</div>
+                    <h3>Companies Dataset</h3>
+                    <p>CSV with company nodes (GSTIN, turnover, compliance)</p>
+                    
+                    <div class="drop-zone" id="companies-drop">
+                        <input type="file" id="companies-file" name="companies_file" accept=".csv" />
+                        <div class="drop-zone-icon">📁</div>
+                        <p class="drop-zone-text">Drag & drop or <span>browse</span></p>
+                    </div>
+
+                    <div class="file-info" id="companies-info" style="display: none;">
+                        <div class="file-details">
+                            <div class="file-name" id="companies-name">companies.csv</div>
+                            <div class="file-size" id="companies-size">0 KB</div>
+                        </div>
+                        <button type="button" class="btn btn-danger" onclick="removeFile('companies')">Remove</button>
+                    </div>
+                </div>
+
+                <!-- Invoices CSV (Edges) -->
+                <div class="card">
+                    <div class="upload-icon">📄</div>
+                    <h3>Invoices Dataset</h3>
+                    <p>CSV with invoice transactions (buyer, seller, amounts)</p>
+                    
+                    <div class="drop-zone" id="invoices-drop">
+                        <input type="file" id="invoices-file" name="invoices_file" accept=".csv" />
+                        <div class="drop-zone-icon">📁</div>
+                        <p class="drop-zone-text">Drag & drop or <span>browse</span></p>
+                    </div>
+
+                    <div class="file-info" id="invoices-info" style="display: none;">
+                        <div class="file-details">
+                            <div class="file-name" id="invoices-name">invoices.csv</div>
+                            <div class="file-size" id="invoices-size">0 KB</div>
+                        </div>
+                        <button type="button" class="btn btn-danger" onclick="removeFile('invoices')">Remove</button>
+                    </div>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin: 2rem 0;">
+                <button type="submit" class="btn btn-primary btn-lg" id="upload-btn" disabled>
+                    🚀 Upload & Train Model
+                </button>
+            </div>
+        </form>
+
+        <!-- Status Section -->
+        <div class="card">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem;">
+                <h3>📊 Model Training Status</h3>
+                <span class="badge badge-success" id="status-badge">Ready</span>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="total-nodes">0</div>
+                    <div class="stat-label">Total Companies</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="total-edges">0</div>
+                    <div class="stat-label">Total Transactions</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="datasets-uploaded">0</div>
+                    <div class="stat-label">Datasets Processed</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="response-area"></div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <script>
+        // File handling
+        const companiesFile = document.getElementById("companies-file");
+        const invoicesFile = document.getElementById("invoices-file");
+        const uploadBtn = document.getElementById("upload-btn");
+
+        let selectedCompanies = null;
+        let selectedInvoices = null;
+
+        function updateUploadButton() {
+            uploadBtn.disabled = !(selectedCompanies && selectedInvoices);
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + " B";
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+            return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+        }
+
+        function showFileInfo(type, file) {
+            const info = document.getElementById(`${type}-info`);
+            const name = document.getElementById(`${type}-name`);
+            const size = document.getElementById(`${type}-size`);
+            
+            name.textContent = file.name;
+            size.textContent = formatFileSize(file.size);
+            info.style.display = "flex";
+        }
+
+        function removeFile(type) {
+            const input = document.getElementById(`${type}-file`);
+            const info = document.getElementById(`${type}-info`);
+            
+            input.value = "";
+            info.style.display = "none";
+            
+            if (type === "companies") {
+                selectedCompanies = null;
+            } else {
+                selectedInvoices = null;
+            }
+            
+            updateUploadButton();
+        }
+
+        // File handlers
+        companiesFile.addEventListener("change", function(e) {
+            if (e.target.files.length > 0) {
+                selectedCompanies = e.target.files[0];
+                showFileInfo("companies", selectedCompanies);
+                updateUploadButton();
+            }
+        });
+
+        invoicesFile.addEventListener("change", function(e) {
+            if (e.target.files.length > 0) {
+                selectedInvoices = e.target.files[0];
+                showFileInfo("invoices", selectedInvoices);
+                updateUploadButton();
+            }
+        });
+
+        // Drag and drop
+        ["companies", "invoices"].forEach((type) => {
+            const dropZone = document.getElementById(`${type}-drop`);
+            
+            dropZone.addEventListener("dragover", (e) => {
+                e.preventDefault();
+                dropZone.classList.add("dragover");
+            });
+
+            dropZone.addEventListener("dragleave", () => {
+                dropZone.classList.remove("dragover");
+            });
+
+            dropZone.addEventListener("drop", (e) => {
+                e.preventDefault();
+                dropZone.classList.remove("dragover");
+                
+                const files = e.dataTransfer.files;
+                if (files.length > 0 && files[0].name.endsWith(".csv")) {
+                    const file = files[0];
+                    const input = document.getElementById(`${type}-file`);
+                    const dataTransfer = new DataTransfer();
+                    dataTransfer.items.add(file);
+                    input.files = dataTransfer.files;
+                    
+                    if (type === "companies") {
+                        selectedCompanies = file;
+                    } else {
+                        selectedInvoices = file;
+                    }
+                    
+                    showFileInfo(type, file);
+                    updateUploadButton();
+                }
+            });
+        });
+
+        // Form submission
+        document.getElementById("upload-form").addEventListener("submit", async function(e) {
+            e.preventDefault();
+            
+            if (!selectedCompanies || !selectedInvoices) return;
+
+            const btn = document.getElementById("upload-btn");
+            const badge = document.getElementById("status-badge");
+            const responseArea = document.getElementById("response-area");
+
+            btn.disabled = true;
+            btn.textContent = "⏳ Processing...";
+            badge.className = "badge badge-warning";
+            badge.textContent = "Processing...";
+            responseArea.innerHTML = "";
+
+            const formData = new FormData();
+            formData.append("companies_file", selectedCompanies);
+            formData.append("invoices_file", selectedInvoices);
+
+            try {
+                const response = await fetch("/api/upload_data", {
+                    method: "POST",
+                    body: formData,
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    responseArea.innerHTML = `
+                        <div class="alert alert-success">
+                            <strong>✅ Upload Successful!</strong><br>
+                            ${data.message || "Data processed successfully."}
+                            ${data.new_nodes ? `<br>• New companies: ${data.new_nodes}` : ""}
+                            ${data.new_edges ? `<br>• New transactions: ${data.new_edges}` : ""}
+                        </div>
+                    `;
+
+                    if (data.total_nodes !== undefined) {
+                        document.getElementById("total-nodes").textContent = data.total_nodes;
+                    }
+                    if (data.total_edges !== undefined) {
+                        document.getElementById("total-edges").textContent = data.total_edges;
+                    }
+                    if (data.datasets_uploaded !== undefined) {
+                        document.getElementById("datasets-uploaded").textContent = data.datasets_uploaded;
+                    }
+
+                    badge.className = "badge badge-success";
+                    badge.textContent = "Ready";
+                } else {
+                    responseArea.innerHTML = `
+                        <div class="alert alert-danger">
+                            <strong>❌ Error:</strong> ${data.error || "Upload failed"}
+                        </div>
+                    `;
+                    badge.className = "badge badge-success";
+                    badge.textContent = "Ready";
+                }
+            } catch (error) {
+                responseArea.innerHTML = `
+                    <div class="alert alert-danger">
+                        <strong>❌ Network Error:</strong> ${error.message}
+                    </div>
+                `;
+                badge.className = "badge badge-success";
+                badge.textContent = "Ready";
+            }
+
+            btn.disabled = false;
+            btn.textContent = "🚀 Upload & Train Model";
+        });
+
+        // Load initial stats
+        async function loadStats() {
+            try {
+                const response = await fetch("/api/statistics");
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.total_companies !== undefined) {
+                        document.getElementById("total-nodes").textContent = data.total_companies;
+                    }
+                    if (data.total_edges !== undefined) {
+                        document.getElementById("total-edges").textContent = data.total_edges;
+                    }
+                }
+            } catch (error) {
+                console.log("Could not load initial stats");
+            }
+        }
+
+        loadStats();
+    </script>
+</body>
+</html>
+        .upload-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .page-header h1 {
+            font-size: 1.8rem;
+            color: var(--text-primary);
+            margin-bottom: 0.3rem;
+        }
+
+        .page-header p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .upload-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .upload-card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 30px var(--shadow);
+            border: 1px solid var(--border-color);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--forsythia), var(--deep-saffron));
+        }
+
+        .upload-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px var(--shadow);
+        }
+
+        .upload-card.invoices::before {
+            background: linear-gradient(90deg, var(--deep-saffron), var(--forsythia));
+        }
+
+        .card-icon {
+            width: 70px;
+            height: 70px;
+            margin: 0 auto 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--forsythia), var(--deep-saffron));
+            border-radius: 50%;
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(255, 200, 1, 0.4);
+            }
+            50% {
+                box-shadow: 0 0 0 15px rgba(255, 200, 1, 0);
+            }
+        }
+
+        .card-icon svg {
+            width: 35px;
+            height: 35px;
+            stroke: white;
+            fill: none;
+            stroke-width: 2;
+        }
+
+        .card-title {
+            text-align: center;
+            font-size: 1.4rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .card-description {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+
+        .drop-zone {
+            border: 2px dashed var(--forsythia);
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255, 200, 1, 0.05);
+            position: relative;
+        }
+
+        .drop-zone:hover {
+            border-color: var(--deep-saffron);
+            background: rgba(255, 200, 1, 0.1);
+        }
+
+        .drop-zone.dragover {
+            border-color: var(--deep-saffron);
+            background: rgba(255, 153, 50, 0.15);
+            transform: scale(1.02);
+        }
+
+        .drop-zone input[type="file"] {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .drop-zone-icon {
+            margin-bottom: 1rem;
+        }
+
+        .drop-zone-icon svg {
+            width: 50px;
+            height: 50px;
+            stroke: var(--forsythia);
+            fill: none;
+            stroke-width: 1.5;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .drop-zone-text {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .drop-zone-text span {
+            color: var(--forsythia);
+            font-weight: 600;
+        }
+
+        .file-info {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(255, 200, 1, 0.1);
+            border-radius: 10px;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .file-info.active {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .file-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--forsythia), var(--deep-saffron));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .file-icon svg {
+            width: 24px;
+            height: 24px;
+            stroke: white;
+            fill: none;
+        }
+
+        .file-details {
+            flex: 1;
+        }
+
+        .file-name {
+            color: var(--text-primary);
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .file-size {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+
+        .file-remove {
+            width: 30px;
+            height: 30px;
+            background: rgba(231, 76, 60, 0.1);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .file-remove:hover {
+            background: rgba(231, 76, 60, 0.2);
+            transform: scale(1.1);
+        }
+
+        .file-remove svg {
+            width: 16px;
+            height: 16px;
+            stroke: #e74c3c;
+            fill: none;
+        }
+
+        /* Upload Button */
+        .upload-btn-container {
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .upload-btn {
+            position: relative;
+            padding: 1rem 3rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--nocturnal-expedition);
+            background: linear-gradient(135deg, var(--forsythia), var(--deep-saffron));
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            box-shadow: 0 8px 25px rgba(255, 200, 1, 0.4);
+        }
+
+        .upload-btn:disabled {
+            background: var(--border-color);
+            color: var(--text-secondary);
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .upload-btn:not(:disabled):hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 12px 35px rgba(255, 200, 1, 0.5);
+        }
+
+        .upload-btn:not(:disabled):active {
+            transform: translateY(-1px) scale(1.02);
+        }
+
+        .upload-btn::before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+
+        .upload-btn:not(:disabled):hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .upload-btn span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .upload-btn.loading span {
+            opacity: 0;
+        }
+
+        .btn-loader {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: none;
+        }
+
+        .upload-btn.loading .btn-loader {
+            display: block;
+        }
+
+        .btn-loader-dot {
+            width: 10px;
+            height: 10px;
+            background: var(--nocturnal-expedition);
+            border-radius: 50%;
+            display: inline-block;
+            margin: 0 4px;
+            animation: loaderBounce 0.6s infinite alternate;
+        }
+
+        .btn-loader-dot:nth-child(2) { animation-delay: 0.2s; }
+        .btn-loader-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes loaderBounce {
+            from {
+                transform: translateY(0);
+                opacity: 0.4;
+            }
+            to {
+                transform: translateY(-15px);
+                opacity: 1;
+            }
+        }
+
+        /* Status Section */
+        .status-section {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 30px var(--shadow);
+            border: 1px solid var(--border-color);
+            margin-bottom: 2rem;
+        }
+
+        .status-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .status-header h2 {
+            font-size: 1.4rem;
+            color: var(--text-primary);
+        }
+
+        .status-badge {
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .status-badge.ready {
+            background: rgba(39, 174, 96, 0.15);
+            color: #27ae60;
+        }
+
+        .status-badge.processing {
+            background: rgba(255, 200, 1, 0.2);
+            color: var(--deep-saffron);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+
+        .status-item {
+            background: rgba(255, 200, 1, 0.05);
+            padding: 1.5rem;
+            border-radius: 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid var(--border-color);
+        }
+
+        .status-item:hover {
+            background: rgba(255, 200, 1, 0.1);
+            transform: translateY(-3px);
+        }
+
+        .status-value {
+            font-size: 2.2rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--forsythia), var(--deep-saffron));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .status-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Response Messages */
+        #response-area {
+            margin-top: 1.5rem;
+        }
+
+        .response-message {
+            padding: 1.5rem;
+            border-radius: 15px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .response-message.success {
+            background: rgba(39, 174, 96, 0.1);
+            border: 1px solid rgba(39, 174, 96, 0.3);
+            color: #27ae60;
+        }
+
+        .response-message.error {
+            background: rgba(231, 76, 60, 0.1);
+            border: 1px solid rgba(231, 76, 60, 0.3);
+            color: #e74c3c;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .upload-cards {
+                grid-template-columns: 1fr;
+            }
+            .status-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-logo">
+                <img src="{{ url_for('static', filename='images/logo.png') }}" alt="NETRATAX Logo" class="logo-image">
+            </a>
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="/" class="nav-link">Home</a></li>
+                <li class="nav-item"><a href="/dashboard" class="nav-link">Dashboard</a></li>
+                <li class="nav-item"><a href="/companies" class="nav-link">Companies</a></li>
+                <li class="nav-item"><a href="/upload" class="nav-link active">Upload</a></li>
+                <li class="nav-item"><a href="/chatbot" class="nav-link">Chatbot</a></li>
+            </ul>
+            <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+                <svg class="sun-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                </svg>
+                <svg class="moon-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                </svg>
+            </button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="upload-container">
+            <div class="page-header">
+                <h1>📤 Upload Datasets</h1>
+                <p>Upload company data (nodes) and invoice transactions (edges) to train the fraud detection model</p>
+            </div>
+
+            <form id="upload-form" enctype="multipart/form-data">
+                <div class="upload-cards">
+                    <!-- Companies CSV (Nodes) -->
+                    <div class="upload-card companies">
+                        <div class="card-icon">
+                            <svg viewBox="0 0 24 24">
+                                <circle cx="12" cy="7" r="4"/>
+                                <path d="M4 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2"/>
+                            </svg>
+                        </div>
+                        <h3 class="card-title">Companies Dataset</h3>
+                        <p class="card-description">CSV with company nodes (GSTIN, turnover, compliance)</p>
+                        
+                        <div class="drop-zone" id="companies-drop">
+                            <input type="file" id="companies-file" name="companies_file" accept=".csv" />
+                            <div class="drop-zone-icon">
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                    <polyline points="17 8 12 3 7 8"/>
+                                    <line x1="12" y1="3" x2="12" y2="15"/>
+                                </svg>
+                            </div>
+                            <p class="drop-zone-text">
+                                Drag & drop or <span>browse</span>
+                            </p>
+                        </div>
+
+                        <div class="file-info" id="companies-info">
+                            <div class="file-icon">
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                    <polyline points="14 2 14 8 20 8"/>
+                                </svg>
+                            </div>
+                            <div class="file-details">
+                                <div class="file-name" id="companies-name">companies.csv</div>
+                                <div class="file-size" id="companies-size">0 KB</div>
+                            </div>
+                            <button type="button" class="file-remove" onclick="removeFile('companies')">
+                                <svg viewBox="0 0 24 24">
+                                    <line x1="18" y1="6" x2="6" y2="18"/>
+                                    <line x1="6" y1="6" x2="18" y2="18"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Invoices CSV (Edges) -->
+                    <div class="upload-card invoices">
+                        <div class="card-icon">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                                <polyline points="15 3 21 3 21 9"/>
+                                <line x1="10" y1="14" x2="21" y2="3"/>
+                            </svg>
+                        </div>
+                        <h3 class="card-title">Invoices Dataset</h3>
+                        <p class="card-description">CSV with invoice transactions (buyer, seller, amounts)</p>
+                        
+                        <div class="drop-zone" id="invoices-drop">
+                            <input type="file" id="invoices-file" name="invoices_file" accept=".csv" />
+                            <div class="drop-zone-icon">
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                    <polyline points="17 8 12 3 7 8"/>
+                                    <line x1="12" y1="3" x2="12" y2="15"/>
+                                </svg>
+                            </div>
+                            <p class="drop-zone-text">
+                                Drag & drop or <span>browse</span>
+                            </p>
+                        </div>
+
+                        <div class="file-info" id="invoices-info">
+                            <div class="file-icon">
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                    <polyline points="14 2 14 8 20 8"/>
+                                </svg>
+                            </div>
+                            <div class="file-details">
+                                <div class="file-name" id="invoices-name">invoices.csv</div>
+                                <div class="file-size" id="invoices-size">0 KB</div>
+                            </div>
+                            <button type="button" class="file-remove" onclick="removeFile('invoices')">
+                                <svg viewBox="0 0 24 24">
+                                    <line x1="18" y1="6" x2="6" y2="18"/>
+                                    <line x1="6" y1="6" x2="18" y2="18"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="upload-btn-container">
+                    <button type="submit" class="upload-btn" id="upload-btn" disabled>
+                        <span>🚀 Upload & Train Model</span>
+                        <div class="btn-loader">
+                            <span class="btn-loader-dot"></span>
+                            <span class="btn-loader-dot"></span>
+                            <span class="btn-loader-dot"></span>
+                        </div>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Status Section -->
+            <div class="status-section">
+                <div class="status-header">
+                    <h2>📊 Model Training Status</h2>
+                    <span class="status-badge ready" id="status-badge">Ready</span>
+                </div>
+                <div class="status-grid">
+                    <div class="status-item">
+                        <div class="status-value" id="total-nodes">0</div>
+                        <div class="status-label">Total Companies</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-value" id="total-edges">0</div>
+                        <div class="status-label">Total Transactions</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-value" id="datasets-uploaded">0</div>
+                        <div class="status-label">Datasets Processed</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="response-area"></div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <script>
+        // File handling
+        const companiesFile = document.getElementById("companies-file");
+        const invoicesFile = document.getElementById("invoices-file");
+        const uploadBtn = document.getElementById("upload-btn");
+
+        let selectedCompanies = null;
+        let selectedInvoices = null;
+
+        function updateUploadButton() {
+            uploadBtn.disabled = !(selectedCompanies && selectedInvoices);
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + " B";
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+            return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+        }
+
+        function showFileInfo(type, file) {
+            const info = document.getElementById(`${type}-info`);
+            const name = document.getElementById(`${type}-name`);
+            const size = document.getElementById(`${type}-size`);
+            
+            name.textContent = file.name;
+            size.textContent = formatFileSize(file.size);
+            info.classList.add("active");
+        }
+
+        function removeFile(type) {
+            const input = document.getElementById(`${type}-file`);
+            const info = document.getElementById(`${type}-info`);
+            
+            input.value = "";
+            info.classList.remove("active");
+            
+            if (type === "companies") {
+                selectedCompanies = null;
+            } else {
+                selectedInvoices = null;
+            }
+            
+            updateUploadButton();
+        }
+
+        // File handlers
+        companiesFile.addEventListener("change", function(e) {
+            if (e.target.files.length > 0) {
+                selectedCompanies = e.target.files[0];
+                showFileInfo("companies", selectedCompanies);
+                updateUploadButton();
+            }
+        });
+
+        invoicesFile.addEventListener("change", function(e) {
+            if (e.target.files.length > 0) {
+                selectedInvoices = e.target.files[0];
+                showFileInfo("invoices", selectedInvoices);
+                updateUploadButton();
+            }
+        });
+
+        // Drag and drop
+        ["companies", "invoices"].forEach((type) => {
+            const dropZone = document.getElementById(`${type}-drop`);
+            
+            dropZone.addEventListener("dragover", (e) => {
+                e.preventDefault();
+                dropZone.classList.add("dragover");
+            });
+
+            dropZone.addEventListener("dragleave", () => {
+                dropZone.classList.remove("dragover");
+            });
+
+            dropZone.addEventListener("drop", (e) => {
+                e.preventDefault();
+                dropZone.classList.remove("dragover");
+                
+                const files = e.dataTransfer.files;
+                if (files.length > 0 && files[0].name.endsWith(".csv")) {
+                    const file = files[0];
+                    const input = document.getElementById(`${type}-file`);
+                    const dataTransfer = new DataTransfer();
+                    dataTransfer.items.add(file);
+                    input.files = dataTransfer.files;
+                    
+                    if (type === "companies") {
+                        selectedCompanies = file;
+                    } else {
+                        selectedInvoices = file;
+                    }
+                    
+                    showFileInfo(type, file);
+                    updateUploadButton();
+                }
+            });
+        });
+
+        // Form submission
+        document.getElementById("upload-form").addEventListener("submit", async function(e) {
+            e.preventDefault();
+            
+            if (!selectedCompanies || !selectedInvoices) return;
+
+            const btn = document.getElementById("upload-btn");
+            const badge = document.getElementById("status-badge");
+            const responseArea = document.getElementById("response-area");
+
+            btn.classList.add("loading");
+            badge.className = "status-badge processing";
+            badge.textContent = "Processing...";
+            responseArea.innerHTML = "";
+
+            const formData = new FormData();
+            formData.append("companies_file", selectedCompanies);
+            formData.append("invoices_file", selectedInvoices);
+
+            try {
+                const response = await fetch("/api/upload_data", {
+                    method: "POST",
+                    body: formData,
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    responseArea.innerHTML = `
+                        <div class="response-message success">
+                            <strong>✅ Upload Successful!</strong><br>
+                            ${data.message || "Data processed successfully."}
+                            ${data.new_nodes ? `<br>• New companies: ${data.new_nodes}` : ""}
+                            ${data.new_edges ? `<br>• New transactions: ${data.new_edges}` : ""}
+                        </div>
+                    `;
+
+                    if (data.total_nodes !== undefined) {
+                        document.getElementById("total-nodes").textContent = data.total_nodes;
+                    }
+                    if (data.total_edges !== undefined) {
+                        document.getElementById("total-edges").textContent = data.total_edges;
+                    }
+                    if (data.datasets_uploaded !== undefined) {
+                        document.getElementById("datasets-uploaded").textContent = data.datasets_uploaded;
+                    }
+
+                    badge.className = "status-badge ready";
+                    badge.textContent = "Ready";
+                } else {
+                    responseArea.innerHTML = `
+                        <div class="response-message error">
+                            <strong>❌ Error:</strong> ${data.error || "Upload failed"}
+                        </div>
+                    `;
+                    badge.className = "status-badge ready";
+                    badge.textContent = "Ready";
+                }
+            } catch (error) {
+                responseArea.innerHTML = `
+                    <div class="response-message error">
+                        <strong>❌ Network Error:</strong> ${error.message}
+                    </div>
+                `;
+                badge.className = "status-badge ready";
+                badge.textContent = "Ready";
+            }
+
+            btn.classList.remove("loading");
+        });
+
+        // Load initial stats
+        async function loadStats() {
+            try {
+                const response = await fetch("/api/statistics");
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.total_companies !== undefined) {
+                        document.getElementById("total-nodes").textContent = data.total_companies;
+                    }
+                    if (data.total_edges !== undefined) {
+                        document.getElementById("total-edges").textContent = data.total_edges;
+                    }
+                }
+            } catch (error) {
+                console.log("Could not load initial stats");
+            }
+        }
+
+        loadStats();
+    </script>
+</body>
+</html>
