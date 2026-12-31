@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: netrataxx
+    runtime: docker
+    repo: https://github.com/Freaksthegeeks/NetraTaxx
+    branch: release
+    autoDeployTrigger: commit
+    plan: free
+    region: singapore
+    healthCheckPath: /login
+    # Sessions, upload jobs and the active graph share one process.
+    # Gunicorn binds to 0.0.0.0:$PORT when Render sets PORT.
+    dockerCommand: gunicorn --chdir backend --workers 1 --threads 4 --timeout 180 wsgi:app
+    envVars:
+      - key: OMP_NUM_THREADS
+        value: "1"
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"

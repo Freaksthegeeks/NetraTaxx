@@ -15,4 +15,7 @@ RUN python -m pip install --no-cache-dir --index-url https://download.pytorch.or
 
 COPY backend/ backend/
 COPY frontend/ frontend/
+# Standalone deployments use synthetic records. Compose mounts local data over these.
+COPY models/best_model.pt models/netra_gat_v1.pt models/
+RUN python backend/src/data_processing/generate_sample_data.py
 CMD ["python", "backend/app.py"]
