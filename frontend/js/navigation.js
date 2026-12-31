@@ -43,7 +43,7 @@
         <div class="nt-bar">
             <div class="nt-brand">
                 <img src="/static/images/logo.png" width="50" height="42" alt="">
-                <div><strong>NETRA TAX</strong><span>AI-Powered Tax Fraud Detection</span></div>
+                <div><strong>InVision</strong><span>AI-Powered Tax Fraud Detection</span></div>
             </div>
             <div class="nt-links">
                 ${tabs.map(([key, label, short = label]) => `

@@ -1,5 +1,5 @@
 // ============================================================================
-// NETRA TAX - Fraud Analysis Page - JavaScript
+// InVision - Fraud Analysis Page - JavaScript
 // Connects to backend API and displays company fraud analysis data
 // ============================================================================
 

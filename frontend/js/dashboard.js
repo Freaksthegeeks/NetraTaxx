@@ -1,5 +1,5 @@
 /**
- * NETRA TAX - Dashboard JavaScript
+ * InVision - Dashboard JavaScript
  * Main dashboard functionality and data loading
  */
 

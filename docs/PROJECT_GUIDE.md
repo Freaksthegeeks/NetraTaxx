@@ -1,4 +1,4 @@
-# NetraTax run guide and file reference
+# InVision run guide and file reference
 
 ## Start on Windows
 
@@ -9,9 +9,9 @@ Set-Location 'C:\OG TAX\GNN_DONE'
 .\start_backend.bat
 ```
 
-Open [NetraTax](http://127.0.0.1:5000/) and sign in. Check [API status](http://127.0.0.1:5000/api/status) in the same browser. Press **Ctrl+C** in PowerShell to stop the server.
+Open [InVision](http://127.0.0.1:5000/) and sign in. Check [API status](http://127.0.0.1:5000/api/status) in the same browser. Press **Ctrl+C** in PowerShell to stop the server.
 
-[backend/app.py](../backend/app.py) serves the pages in [frontend](../frontend/) and the API. See [Running NetraTax](RUN_NETRA.md) for environment setup, permissions, upload formats and offline tests.
+[backend/app.py](../backend/app.py) serves the pages in [frontend](../frontend/) and the API. See [Running InVision](RUN_NETRA.md) for environment setup, permissions, upload formats and offline tests.
 
 ## Local files
 
@@ -41,7 +41,7 @@ Use **Ctrl+F** to look up any filename. The tables cover 281 project files at th
 | File | Purpose |
 | --- | --- |
 | [`.gitignore`](../.gitignore) | Lists files Git should ignore. |
-| [`README.md`](../README.md) | Introduces NetraTax and its main folders. |
+| [`README.md`](../README.md) | Introduces InVision and its main folders. |
 | [`requirements.txt`](../requirements.txt) | Lists Python packages for the Flask dashboard. |
 | [`start_backend.bat`](../start_backend.bat) | Starts the Flask server from the project root using the local Python environment. |
 
@@ -77,7 +77,7 @@ Use **Ctrl+F** to look up any filename. The tables cover 281 project files at th
 
 | File | Purpose |
 | --- | --- |
-| [`netra-logo.svg`](../frontend/images/netra-logo.svg) | Provides the vector version of the NetraTax logo. |
+| [`netra-logo.svg`](../frontend/images/netra-logo.svg) | Provides the vector version of the InVision logo. |
 
 ### `frontend/images/motion/`
 

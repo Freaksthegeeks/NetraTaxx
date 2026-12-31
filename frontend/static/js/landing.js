@@ -1,5 +1,5 @@
 // ============================================================================
-// NETRATAX Landing Page - Interactive JavaScript
+// InVision Landing Page - Interactive JavaScript
 // ============================================================================
 
 document.addEventListener('DOMContentLoaded', function() {

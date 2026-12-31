@@ -44,7 +44,7 @@ const BackendStatusChecker = {
                 <div class="backend-loading-container">
                     <div class="backend-loading-logo">
                         <div class="loading-spinner"></div>
-                        <h1>NETRATAX</h1>
+                        <h1>InVision</h1>
                     </div>
                     <div class="backend-loading-content">
                         <h2 id="loading-title">Initializing System</h2>
