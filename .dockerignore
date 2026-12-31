@@ -4,6 +4,9 @@
 !backend/**/*.py
 !frontend/
 !frontend/**
+!models/
+!models/best_model.pt
+!models/netra_gat_v1.pt
 **/.venv/
 **/venv/
 **/__pycache__/
