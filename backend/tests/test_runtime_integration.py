@@ -1,4 +1,4 @@
-"""Offline regression checks. Run with python test_runtime_integration.py."""
+"""Offline regression checks. Run with python backend/tests/test_runtime_integration.py."""
 import gc
 import io
 import json
@@ -37,6 +37,13 @@ def verify(root):
                 '/images/motion/orbit.mp4', '/static/images/logo.png', '/static/css/reset.css']:
         with c.get(url) as response:
             assert response.status_code == 200, url
+    with patch.dict(os.environ, ADMIN_PASSWORD="private-test-value", PUBLIC_STATUS_RETRIES="7"):
+        config = c.get("/js/config.js")
+        assert config.status_code == 200 and config.mimetype == "application/javascript"
+        assert b'"STATUS_RETRIES": 7' in config.data and b'"UPLOAD_POLL_MS": 987' in config.data
+        assert b"private-test-value" not in config.data and b"UNLISTED" not in config.data
+    for url in ("/.env", "/static/.env", "/js/.env", "/frontend/.env", "/backend/.env"):
+        assert c.get(url).status_code != 200, url
     for url in ['/register', '/register.html']:
         assert c.get(url).location == '/login#signup'
     assert c.get("/api/statistics").status_code == 401
@@ -150,7 +157,7 @@ def verify(root):
     assert get("/api/quick-action/model_performance")["data"]["epochs"] == 1
     print("PASS cancellation, concurrent upload rejection, rollback, one real training epoch, persistence and restart")
     for name in ("companies_processed.csv", "invoices_processed.csv"):
-        shutil.copyfile(Path(__file__).resolve().parents[1] / "data/processed" / name, a.GRAPH_DIR.parent / name)
+        shutil.copyfile(Path(__file__).resolve().parents[2] / "data/processed" / name, a.GRAPH_DIR.parent / name)
     assert c.post("/api/reset_accumulation").status_code == 200
     a.load_model_and_data()
     assert "NEW_1" not in a.COMPANIES.company_id.values and a.TOTAL_UPLOADS == 0
@@ -158,16 +165,17 @@ def verify(root):
 
 
 if __name__ == "__main__":
-    project = Path(__file__).resolve().parent
+    project = Path(__file__).resolve().parents[1]
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         dest = root / project.name
         dest.mkdir()
-        for file in ("app.py", "gds_analytics.py"):
+        for file in ("app.py", "config.py", ".env.example", "gds_analytics.py", "neo4j_client.py"):
             shutil.copy2(project / file, dest)
         shutil.copytree(project / "src", dest / "src", ignore=shutil.ignore_patterns("__pycache__"))
         for directory in ("data/accumulated", "models", "frontend"):
-            shutil.copytree(project.parent / directory, root / directory)
+            shutil.copytree(project.parent / directory, root / directory, ignore=shutil.ignore_patterns(".env", ".env.local"))
+        (root / "frontend/.env").write_text("PUBLIC_UPLOAD_POLL_MS=987\nUNLISTED=hidden\n")
         with patch("socket.socket.connect", side_effect=OSError("Offline tests only")):
             try:
                 verify(root)

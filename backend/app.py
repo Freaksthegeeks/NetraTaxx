@@ -29,10 +29,8 @@ import shutil
 import hmac
 import math
 from torch_geometric.data import Data  # Add this import
-from dotenv import load_dotenv
 import hashlib
 from datetime import datetime
-import os
 
 # Simple user storage
 ROOT = Path(__file__).resolve().parents[1]
@@ -75,15 +73,14 @@ def _get_user_record(users: dict, username: str):
         return {"password_hash": rec, "username": username, "role": "user"}
     return rec
 
-# Load environment variables from .env file
-load_dotenv(ROOT / ".env")
-
 # Setup logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 # Add src to path
 sys.path.insert(0, str(Path(__file__).parent))
+
+from config import API_CONFIG, SESSION_TTL, AI_TIMEOUT, browser_settings
 
 # Import modules with error handling
 GNNFraudDetector = None
@@ -167,10 +164,10 @@ def issue_session(user):
         for key in list(sessions):
             if sessions[key][0] <= now:
                 del sessions[key]
-        sessions[token] = (now + 28800, user)
+        sessions[token] = (now + SESSION_TTL, user)
     response = jsonify(access_token=token, user=user, role=user["role"], token_type="bearer")
     response.set_cookie("netra_session", token, httponly=True, samesite="Strict",
-                        secure=request.is_secure, max_age=28800)
+                        secure=request.is_secure, max_age=SESSION_TTL)
     return response
 
 
@@ -412,7 +409,7 @@ def validate_graph(graph, mappings, network):
 @app.route('/upload', methods=['GET'])
 def upload_page():
     """Serve the upload page."""
-    return send_from_directory(FRONTEND_DIR, 'upload.html')
+    return send_from_directory(FRONTEND_DIR / "pages", 'upload.html')
 
 
 def read_data_file(file_path):
@@ -1174,12 +1171,21 @@ def get_high_risk_companies():
 @app.route("/")
 def home():
     """Serve the public introduction."""
-    return send_from_directory(FRONTEND_DIR, 'login.html')
+    return send_from_directory(FRONTEND_DIR / "pages", 'login.html')
 
 @app.route("/login")
 def login_page():
     """Login route - serves login page"""
-    return send_from_directory(FRONTEND_DIR, 'login.html')
+    return send_from_directory(FRONTEND_DIR / "pages", 'login.html')
+
+
+@app.get("/js/config.js")
+def public_config():
+    payload = json.dumps(browser_settings(), ensure_ascii=True)
+    return app.response_class(
+        f"window.InVisionConfig = Object.freeze({payload});",
+        mimetype="application/javascript", headers={"Cache-Control": "no-store"},
+    )
 
 
 # Serve static files for the new frontend
@@ -1199,7 +1205,7 @@ def serve_new_images(path):
 @app.route("/dashboard")
 def dashboard():
     """Dashboard route - serves new frontend index"""
-    return send_from_directory(FRONTEND_DIR, 'index.html')
+    return send_from_directory(FRONTEND_DIR / "pages", 'index.html')
 
 
 @app.route("/companies")
@@ -1210,22 +1216,22 @@ def companies_page():
 @app.route("/invoices")
 def invoices_page():
     """Invoices route - serves new frontend invoice-explorer"""
-    return send_from_directory(FRONTEND_DIR, 'invoices.html')
+    return send_from_directory(FRONTEND_DIR / "pages", 'invoices.html')
 
 @app.route("/network")
 def network_page():
     """Network route - serves new frontend graph-visualizer"""
-    return send_from_directory(FRONTEND_DIR, 'graph-visualizer.html')
+    return send_from_directory(FRONTEND_DIR / "pages", 'graph-visualizer.html')
 
 @app.route("/reports")
 def reports_page():
     """Reports route - serves reports page"""
-    return send_from_directory(FRONTEND_DIR, 'reports.html')
+    return send_from_directory(FRONTEND_DIR / "pages", 'reports.html')
 
 @app.route("/admin")
 def admin_page():
     """Admin route - serves admin page"""
-    return send_from_directory(FRONTEND_DIR, 'admin.html')
+    return send_from_directory(FRONTEND_DIR / "pages", 'admin.html')
 
 @app.route("/register")
 def register_page():
@@ -1238,7 +1244,7 @@ def serve_html_files(filename):
     """Serve dashboard pages and redirect legacy page names."""
     if filename in ("company-explorer", "invoice-explorer", "register"):
         return redirect({"company-explorer":"/companies", "invoice-explorer":"/invoices", "register":"/login#signup"}[filename])
-    return send_from_directory(FRONTEND_DIR, f'{filename}.html')
+    return send_from_directory(FRONTEND_DIR / "pages", f'{filename}.html')
 
 
 # ============================================================================
@@ -2381,12 +2387,12 @@ def chatbot_api():
                         "Content-Type": "application/json"
                     },
                     json={
-                        "model": "grok-2-latest",
+                        "model": os.environ["GROK_MODEL"],
                         "messages": messages,
                         "temperature": 0.3,
                         "max_tokens": 1000
                     },
-                    timeout=30
+                    timeout=AI_TIMEOUT
                 )
 
                 if response.status_code == 200:
@@ -2408,10 +2414,10 @@ def chatbot_api():
             logger.info("Using hardcoded Groq API key fallback")
 
         try:
-            client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+            client = Groq(api_key=GROQ_API_KEY, timeout=AI_TIMEOUT)
 
             response = client.chat.completions.create(
-                model="llama-3.3-70b-versatile",
+                model=os.environ["GROQ_MODEL"],
                 messages=messages,
                 temperature=0.3,
                 max_tokens=1000
@@ -3777,4 +3783,4 @@ if __name__ == "__main__":
             logger.info(f"  {rule.rule} -> {rule.endpoint}")
     logger.info("=" * 60)
     # Set debug=False to avoid auto-restart issues during testing
-    app.run(debug=False, host=os.getenv("NETRATAX_HOST", "127.0.0.1"), port=5000)
+    app.run(**API_CONFIG)

@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 # Add src to path
-sys.path.insert(0, str(Path(__file__).parent / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 print("\n" + "=" * 80)
 print("TAX FRAUD DETECTION - MODEL TRAINING WITH REAL DATASETS")
@@ -21,8 +21,8 @@ print("=" * 80)
 # ============================================================================
 
 print("\n📂 Loading datasets...")
-companies = pd.read_csv(Path(__file__).resolve().parents[1] / "datasets" / "companies.csv")
-invoices = pd.read_csv(Path(__file__).resolve().parents[1] / "datasets" / "invoices.csv")
+companies = pd.read_csv(Path(__file__).resolve().parents[2] / "datasets" / "companies.csv")
+invoices = pd.read_csv(Path(__file__).resolve().parents[2] / "datasets" / "invoices.csv")
 
 print(f"✅ Companies: {companies.shape[0]} rows, {companies.shape[1]} columns")
 print(f"✅ Invoices: {invoices.shape[0]} rows, {invoices.shape[1]} columns")
@@ -69,7 +69,7 @@ print("🔄 DATA PREPROCESSING")
 print("=" * 80)
 
 # Save processed data
-output_dir = Path(__file__).resolve().parents[1] / "data" / "processed"
+output_dir = Path(__file__).resolve().parents[2] / "data" / "processed"
 output_dir.mkdir(parents=True, exist_ok=True)
 
 companies.to_csv(output_dir / "companies_processed.csv", index=False)

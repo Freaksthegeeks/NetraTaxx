@@ -14,7 +14,7 @@ import sys
 class QuickAccuracyChecker:
     """Simple model accuracy checker with percentage output."""
     
-    def __init__(self, model_path=Path(__file__).resolve().parents[1] / 'models/best_model.pt'):
+    def __init__(self, model_path=Path(__file__).resolve().parents[2] / 'models/best_model.pt'):
         self.model_path = Path(model_path)
         self.device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
         self.model = None

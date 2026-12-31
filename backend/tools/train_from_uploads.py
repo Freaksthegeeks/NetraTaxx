@@ -17,8 +17,8 @@ from pathlib import Path
 import logging
 
 # Add src to path
-sys.path.insert(0, str(Path(__file__).parent / "src"))
-from gnn_models.train_gnn import GNNFraudDetector, GNNTrainer
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from src.gnn_models.train_gnn import GNNFraudDetector, GNNTrainer
 from src.db import latest_csv_pair
 
 # Setup logging
@@ -210,8 +210,8 @@ print(f"Fraud labels: {np.bincount(y_labels)}")
 print("\n[6/6] Training GNN model...")
 
 # Setup paths
-data_path = Path(__file__).resolve().parents[1] / "data" / "processed"
-models_path = Path(__file__).resolve().parents[1] / "models"
+data_path = Path(__file__).resolve().parents[2] / "data" / "processed"
+models_path = Path(__file__).resolve().parents[2] / "models"
 graphs_path = data_path / "graphs"
 
 # Create directories

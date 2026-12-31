@@ -14,16 +14,16 @@ from sklearn.metrics import (
 
 # Add src to path
 import sys
-sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.gnn_models.train_gnn import GNNFraudDetector
 
 
 def load_model_and_data():
     """Load the trained model and graph data"""
-    data_path = Path(__file__).resolve().parents[1] / "data" / "processed"
-    models_path = Path(__file__).resolve().parents[1] / "models"
-    accumulated_path = Path(__file__).resolve().parents[1] / "data" / "accumulated"
+    data_path = Path(__file__).resolve().parents[2] / "data" / "processed"
+    models_path = Path(__file__).resolve().parents[2] / "models"
+    accumulated_path = Path(__file__).resolve().parents[2] / "data" / "accumulated"
     
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     

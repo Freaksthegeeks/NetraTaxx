@@ -7,6 +7,7 @@ import pandas as pd
 import numpy as np
 from pathlib import Path
 import logging
+import sys
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
@@ -99,11 +100,9 @@ if __name__ == "__main__":
     logger.info("GENERATING SAMPLE DATA")
     logger.info("=" * 60)
     
-    companies, invoices = generate_sample_data(
-        num_companies=500,
-        num_invoices=2000,
-        fraud_ratio=0.15
-    )
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from config import SAMPLE_DATA_CONFIG
+    companies, invoices = generate_sample_data(**SAMPLE_DATA_CONFIG)
     
     save_sample_data(companies, invoices)
     

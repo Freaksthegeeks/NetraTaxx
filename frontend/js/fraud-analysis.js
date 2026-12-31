@@ -4,7 +4,7 @@
 // ============================================================================
 
 // Backend API Configuration
-const API_BASE_URL = window.location.origin;
+const API_BASE_URL = window.location.origin + window.InVisionConfig.API_PREFIX;
 
 // Global state
 let currentRiskThreshold = 0.5;

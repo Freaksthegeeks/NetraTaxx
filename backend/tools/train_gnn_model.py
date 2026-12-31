@@ -14,8 +14,8 @@ import sys
 from pathlib import Path
 
 # Add src to path
-sys.path.insert(0, str(Path(__file__).parent / "src"))
-from gnn_models.train_gnn import GNNFraudDetector, GNNTrainer
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from src.gnn_models.train_gnn import GNNFraudDetector, GNNTrainer
 
 print("\n" + "=" * 80)
 print("TRAINING GNN MODEL WITH REAL DATASETS")
@@ -26,7 +26,7 @@ print("=" * 80)
 # ============================================================================
 
 print("\n📂 Loading processed data...")
-data_dir = Path(__file__).resolve().parents[1] / "data" / "processed"
+data_dir = Path(__file__).resolve().parents[2] / "data" / "processed"
 
 companies = pd.read_csv(data_dir / "companies_processed.csv")
 invoices = pd.read_csv(data_dir / "invoices_processed.csv")
@@ -141,7 +141,7 @@ print(f"   Edges: {graph_data.num_edges}")
 print(f"   Features per node: {graph_data.num_node_features}")
 
 # Save graph data
-models_dir = Path(__file__).resolve().parents[1] / "models"
+models_dir = Path(__file__).resolve().parents[2] / "models"
 models_dir.mkdir(exist_ok=True)
 
 # Ensure graphs directory exists before saving
@@ -292,7 +292,7 @@ print(f"   ✅ Features: {data_dir / 'company_features.csv'}")
 
 print(f"\n🚀 Next Steps:")
 print(f"   1. Run Flask app: python app.py")
-print(f"   2. Access dashboard at http://localhost:5000")
+print("   2. Start the dashboard with start_backend.bat")
 print(f"   3. View fraud predictions and analytics")
 
 print("\n" + "=" * 80 + "\n")

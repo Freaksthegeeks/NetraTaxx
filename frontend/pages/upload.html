@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <script src="/js/config.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Upload Center - InVision</title>
     <link rel="stylesheet" href="/css/style.css">
@@ -549,7 +550,7 @@
                             cancelBtn.disabled = state.progress >= 95;
                         }
                     } catch (err) { console.warn(err); }
-                }, 1500);
+                }, window.InVisionConfig.UPLOAD_POLL_MS);
                 xhr.addEventListener('loadend', () => clearInterval(poll));
                 xhr.send(formData);
 

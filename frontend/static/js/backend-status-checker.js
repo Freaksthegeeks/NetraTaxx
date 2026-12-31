@@ -7,9 +7,9 @@
 const BackendStatusChecker = {
     // Configuration
     config: {
-        statusEndpoint: '/api/status',
-        checkInterval: 2000, // Check every 2 seconds
-        maxRetries: 30, // Max 60 seconds of waiting
+        statusEndpoint: window.InVisionConfig.API_PREFIX + '/api/status',
+        checkInterval: window.InVisionConfig.STATUS_POLL_MS,
+        maxRetries: window.InVisionConfig.STATUS_RETRIES,
         retryCount: 0
     },
 

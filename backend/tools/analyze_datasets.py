@@ -17,8 +17,8 @@ print("=" * 80)
 # ============================================================================
 
 print("\n📂 LOADING DATASETS...")
-companies = pd.read_csv(Path(__file__).resolve().parents[1] / "datasets" / "companies.csv")
-invoices = pd.read_csv(Path(__file__).resolve().parents[1] / "datasets" / "invoices.csv")
+companies = pd.read_csv(Path(__file__).resolve().parents[2] / "datasets" / "companies.csv")
+invoices = pd.read_csv(Path(__file__).resolve().parents[2] / "datasets" / "invoices.csv")
 
 print(f"✅ Companies dataset loaded: {companies.shape[0]} rows, {companies.shape[1]} columns")
 print(f"✅ Invoices dataset loaded: {invoices.shape[0]} rows, {invoices.shape[1]} columns")
