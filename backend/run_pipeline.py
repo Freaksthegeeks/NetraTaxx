@@ -66,7 +66,7 @@ class PipelineRunner:
             for step in failed_steps:
                 print(f"   - {step}")
         print("=" * 60)
-        print("\n🎉 Next: Run start_backend.bat from the project root to launch NetraTax")
+        print("\n🎉 Next: Run start_backend.bat from the project root to launch InVision")
         print("=" * 60 + "\n")
         
         return len(failed_steps) == 0

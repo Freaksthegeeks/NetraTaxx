@@ -546,3 +546,5 @@ html:not(.motion-off) .story-graph:active { cursor: grabbing; }
 }
 .motion-off .horizon-media, .motion-off .journey * { transition: none; }
 .motion-off .nt-auth .login-card { animation: none; transform: none; opacity: 1; }
+
+.story-kicker .product-name { text-transform: none; }

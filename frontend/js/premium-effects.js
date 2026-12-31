@@ -1,5 +1,5 @@
 /**
- * NETRA TAX - Premium UI Effects JavaScript
+ * InVision - Premium UI Effects JavaScript
  * Handles dynamic animations, counter effects, scroll interactions
  * NO API modifications - pure UI/UX enhancements
  */
@@ -589,7 +589,7 @@
         initStaggeredGrids();
         initPageTransitions();
 
-        console.log('✨ NETRA TAX Premium Effects initialized');
+        console.log('✨ InVision Premium Effects initialized');
     }
 
     // Start initialization

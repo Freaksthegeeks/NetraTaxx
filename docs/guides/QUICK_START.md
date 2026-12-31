@@ -1,4 +1,4 @@
-# Quick Start Guide - NETRA TAX Fraud Analysis
+# Quick Start Guide - InVision Fraud Analysis
 
 ## Prerequisites
 - Python 3.8+ installed

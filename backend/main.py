@@ -1,4 +1,4 @@
-"""Optional ASGI entry point for the same NetraTax application.
+"""Optional ASGI entry point for the same InVision application.
 
 Run this instead of the Flask server, never as a second writer.
 The shared WSGI application owns the model, sessions, pages and API routes.
@@ -30,5 +30,5 @@ async def lifespan(application):
     yield
 
 
-app = FastAPI(title="NetraTax", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(title="InVision", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.mount("/", WSGIMiddleware(dashboard.app))

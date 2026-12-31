@@ -1,4 +1,4 @@
-# Graph Visualization Guide for NETRA TAX
+# Graph Visualization Guide for InVision
 
 ## ✅ Your Question Answered
 

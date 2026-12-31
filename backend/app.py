@@ -1964,7 +1964,7 @@ def generate_report(gstin=None):
     canvas = FigureCanvasPdf(figure)
     def line(y, value, size=12, colour="#193852"):
         figure.text(.09, y, str(value)[:80], fontsize=size, color=colour, parse_math=False)
-    line(.93, "NETRA TAX     /     " + kind.upper(), 13, "#087e81")
+    line(.93, "InVision     /     " + kind.upper(), 13, "#087e81")
     line(.86, "Company risk review", 24)
     line(.80, "Company ID     " + company)
     line(.76, "Generated       " + meta["date"])
@@ -2353,7 +2353,7 @@ def chatbot_api():
 
         # Enhanced context for the LLM
         system_context = (
-            "You are NETRA TAX AI, an expert GST tax compliance and fraud detection assistant. "
+            "You are InVision AI, an expert GST tax compliance and fraud detection assistant. "
             "You analyze company data, invoices, and transaction networks to detect tax fraud. "
             "You have access to a Graph Neural Network (GNN) model with 94.8% accuracy that predicts fraud. "
             "Provide accurate, data-driven responses based on the following real-time data:\n\n"
@@ -2989,7 +2989,7 @@ For specific invoice details, use the Invoice Explorer page."""
                 response_type = "error"
 
         elif any(word in message for word in ["hello", "hi", "hey", "greetings"]):
-            response_text = """👋 **Hello! Welcome to NETRA TAX Assistant!**
+            response_text = """👋 **Hello! Welcome to InVision Assistant!**
 
 I'm your AI-powered fraud detection assistant. I can help you:
 • Identify high-risk companies

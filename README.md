@@ -1,13 +1,13 @@
-# NetraTax
+# InVision
 
 **See beyond the invoice.**
 
 GST fraud rarely sits in one row. It hides in the trail: shell companies, circular trades, and ITC claims that only make sense when you follow who sold to whom.
 
-NetraTax turns company and invoice files into a living trading graph, scores every firm with a Graph Attention Network, and gives investigators one workspace to move from a risk score to the invoices behind it.
+InVision turns company and invoice files into a living trading graph, scores every firm with a Graph Attention Network, and gives investigators one workspace to move from a risk score to the invoices behind it.
 
 <p align="center">
-  <img src="frontend/static/images/logo.png" alt="NetraTax" width="96">
+  <img src="frontend/static/images/logo.png" alt="InVision" width="96">
 </p>
 
 **A score is a lead. The graph is the proof trail.**
@@ -20,7 +20,7 @@ NetraTax turns company and invoice files into a living trading graph, scores eve
 A → B → C → A
 ```
 
-Three invoices. Three days. Almost the same amount. In a spreadsheet they look unrelated. On a graph they form a loop. NetraTax is built to surface that loop, rank the companies inside it, and hand a reviewer the next check.
+Three invoices. Three days. Almost the same amount. In a spreadsheet they look unrelated. On a graph they form a loop. InVision is built to surface that loop, rank the companies inside it, and hand a reviewer the next check.
 
 ---
 
@@ -52,7 +52,7 @@ Live weights: `models/netra_gat_v1.pt`
 
 ---
 
-**NetraTax prioritises review. It does not replace invoice verification.**
+**InVision prioritises review. It does not replace invoice verification.**
 
 ---
 
@@ -60,5 +60,4 @@ Live weights: `models/netra_gat_v1.pt`
 
 **PyTorch Geometric GAT · Flask · NetworkX · Plotly · D3.js · Leaflet · pandas**
 
-Repo: [github.com/Venkatesh056/NetraTaxx](https://github.com/Venkatesh056/NetraTaxx)
-# NetraTaxx
+[InVision repository](https://github.com/Freaksthegeeks/NetraTaxx)

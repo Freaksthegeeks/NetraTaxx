@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Login - NETRA TAX</title>
+    <title>Login - InVision</title>
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap"
         rel="stylesheet" />
@@ -536,7 +536,7 @@
         // Flask serves this document at both the public home and the sign-in URLs.
         if (location.pathname === '/' && location.hash !== '#signup' && !new URLSearchParams(location.search).has('client')) {
             document.documentElement.classList.add('nt-home');
-            document.title = 'NetraTax | GST fraud intelligence';
+            document.title = 'InVision | GST fraud intelligence';
         }
     </script>
     <script defer src="/js/story.js"></script>
@@ -546,7 +546,7 @@
     <button type="button" class="nt-motion-key" hidden>Pause background motion</button>
     <div class="journey">
         <header class="journey-nav">
-            <a class="journey-mark" href="#home" aria-label="NetraTax home">
+            <a class="journey-mark" href="#home" aria-label="InVision home">
                 <svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
                     <path d="M2 18Q18-3 34 18Q18 39 2 18Z" stroke="currentColor" stroke-width="3"/>
                     <circle cx="18" cy="18" r="7.6" fill="currentColor"/>
@@ -573,13 +573,13 @@
                             <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="m10 8-4 7m8-7 4 7M8 18h8"/></svg>
                             <svg viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5Zm-4 9 3 3 5-6"/></svg>
                         </span>
-                        <strong>NetraTax</strong><span class="badge-dot"></span>GST intelligence
+                        <strong>InVision</strong><span class="badge-dot"></span>GST intelligence
                     </div>
                     <h1 id="welcome-title"><span>See beyond</span> <span>the invoice.</span></h1>
                     <p>Follow the trail of GST invoices across companies. Find circular trades and see which connections need a closer look.</p>
                     <a class="journey-cta" href="/login#signup">Get started <span aria-hidden="true">↗</span></a>
                 </div>
-                <div class="hero-stats" role="group" aria-label="NetraTax sample dataset">
+                <div class="hero-stats" role="group" aria-label="InVision sample dataset">
                     <div><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V3h10v18m0-12h4v12M8 7h1m2 0h1m-4 4h1m2 0h1m-4 4h1m2 0h1"/></svg><strong>1,000</strong><span>Sample companies</span></div>
                     <div><svg viewBox="0 0 24 24"><path d="M5 2h14v20l-3.5-2-3.5 2-3.5-2L5 22zM9 7h6m-6 4h6m-6 4h3"/></svg><strong>5,000</strong><span>Sample invoices</span></div>
                     <div><svg viewBox="0 0 24 24"><path d="M9 15l6-6M8 10l-3 3a4 4 0 0 0 6 6l3-3m2-2 3-3a4 4 0 0 0-6-6l-3 3"/></svg><strong>4,980</strong><span>Trading links</span></div>
@@ -587,7 +587,7 @@
                 </div>
                 <a href="#network" class="journey-scroll" aria-label="Scroll to see how it works">↓</a>
             </section>
-            <section id="network" class="network-story" aria-label="How NetraTax works">
+            <section id="network" class="network-story" aria-label="How InVision works">
                 <div class="network-stage">
                     <canvas class="story-graph" aria-hidden="true"></canvas>
                     <div class="graph-caption" aria-hidden="true"><span></span>Illustrative network</div>
@@ -607,7 +607,7 @@
                     <article id="connections">
                         <span class="story-kicker">02 &nbsp; / &nbsp; The network</span>
                         <h2>Follow the <em>next buyer.</em></h2>
-                        <p>Now B sells to C. In a spreadsheet these sales could sit thousands of rows apart. On a graph they share a company. NetraTax uses those connections to assess risk.</p>
+                        <p>Now B sells to C. In a spreadsheet these sales could sit thousands of rows apart. On a graph they share a company. InVision uses those connections to assess risk.</p>
                         <a href="#review">Follow the trail <span>↓</span></a>
                     </article>
                     <article id="review">
@@ -637,7 +637,7 @@
                 </div>
             </section>
             <section class="access-story" id="access" aria-labelledby="access-title">
-                <span class="story-kicker">NetraTax &nbsp; / &nbsp; GST intelligence</span>
+                <span class="story-kicker"><span class="product-name">InVision</span> &nbsp; / &nbsp; GST intelligence</span>
                 <h2 id="access-title">Explore your <em>own network.</em></h2>
                 <p>Sign in to review company risk and explore reports. Analysts and admins can also upload new records.</p>
                 <div><a class="journey-cta" href="/login">Sign in <span aria-hidden="true">↗</span></a><a href="/login#signup">Create account</a></div>
@@ -646,12 +646,12 @@
         </main>
     </div>
     <div class="auth-sky" data-clip="orbit" aria-hidden="true"></div>
-    <a href="/" class="return-home" aria-label="Back to NetraTax home">← <span>Home</span></a>
+    <a href="/" class="return-home" aria-label="Back to InVision home">← <span>Home</span></a>
     <div class="login-container">
         <div class="login-card">
             <div class="login-header">
-                <img src="/static/images/logo.png" alt="NETRA Logo" style="width: 70px; height: 70px; object-fit: contain; background: white; border-radius: 8px; padding: 6px;">
-                <h2 style="color: white; margin: 12px 0 0 0; font-size: 24px;">NETRA TAX</h2>
+                <img src="/static/images/logo.png" alt="InVision Logo" style="width: 70px; height: 70px; object-fit: contain; background: white; border-radius: 8px; padding: 6px;">
+                <h2 style="color: white; margin: 12px 0 0 0; font-size: 24px;">InVision</h2>
                 <p class="login-subtitle">AI-Powered Fraud Detection System</p>
             </div>
 

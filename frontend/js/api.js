@@ -1,5 +1,5 @@
 /**
- * NETRA TAX - API Client Utility Module
+ * InVision - API Client Utility Module
  * - Provides APIClient class
  * - Exposes global `api` instance
  * - Same-origin API with an HTTP-only session cookie

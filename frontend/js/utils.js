@@ -1,5 +1,5 @@
 /**
- * Utility Functions for NETRA TAX Frontend
+ * Utility Functions for InVision Frontend
  */
 
 /**
