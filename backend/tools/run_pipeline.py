@@ -9,7 +9,7 @@ from pathlib import Path
 
 class PipelineRunner:
     def __init__(self):
-        self.project_root = Path(__file__).parent
+        self.project_root = Path(__file__).resolve().parents[1]
         self.steps = [
             ("Generate Sample Data", "python src/data_processing/generate_sample_data.py"),
             ("Clean Data", "python src/data_processing/clean_data.py"),

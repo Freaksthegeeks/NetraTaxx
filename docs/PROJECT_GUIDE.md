@@ -5,13 +5,27 @@
 Open PowerShell and run the root launcher with the existing Python 3.12 environment.
 
 ```powershell
-Set-Location 'C:\OG TAX\GNN_DONE'
+# From the repository root
 .\start_backend.bat
 ```
 
 Open [InVision](http://127.0.0.1:5000/) and sign in. Check [API status](http://127.0.0.1:5000/api/status) in the same browser. Press **Ctrl+C** in PowerShell to stop the server.
 
-[backend/app.py](../backend/app.py) serves the pages in [frontend](../frontend/) and the API. See [Running InVision](RUN_NETRA.md) for environment setup, permissions, upload formats and offline tests.
+[backend/app.py](../backend/app.py) serves the pages in [frontend](../frontend/) and the API.
+
+## Environment settings
+
+Copy each template once on a fresh checkout. Keep existing local settings when updating.
+
+~~~
+if (!(Test-Path backend/.env)) { Copy-Item backend/.env.example backend/.env }
+if (!(Test-Path frontend/.env)) { Copy-Item frontend/.env.example frontend/.env }
+~~~
+
+- Set server credentials, session lifetime, port, model choices and optional Neo4j settings in backend/.env. Restart the server after edits. Empty credentials disable the corresponding integrations. Sample counts apply only when generating fresh demo CSVs. Docker builds use the template defaults for the sample files.
+- Use frontend/.env for public settings only. The browser loads approved settings from /js/config.js. Leave PUBLIC_API_PREFIX empty for normal same-origin requests. Use a path such as /backend only when a reverse proxy removes that prefix before forwarding API requests. PUBLIC_REACT_URL is used only for the optional React login redirect.
+- Process variables take precedence. Docker Compose reads both files at container creation and uses port 5000 inside the container. Recreate the container after changing settings. For Render, configure overrides in the service environment. Neither local .env file is included in the image.
+- Run python backend/tests/test_runtime_integration.py from the root with project dependencies installed. The test uses temporary copies of the data. Offline commands are under backend/tools. Flask serves frontend/pages at the original browser URLs.
 
 ## Local files
 
@@ -19,7 +33,8 @@ Keep these local files private when sharing the project.
 
 | Path | Purpose |
 | --- | --- |
-| `.env` | Local service configuration and optional provider credentials. |
+| `backend/.env` | Server configuration and optional credentials. |
+| `frontend/.env` | Local browser settings. All values must be safe to publish. |
 | `backend/.venv/` | Python interpreter and installed dependencies. |
 | `data/users.json` | Local account records and roles. |
 | `data/secure/key.key` | Local encryption key for encrypted uploads. |
@@ -32,7 +47,7 @@ Keep these local files private when sharing the project.
 
 ## File reference
 
-Use **Ctrl+F** to look up any filename. The tables cover 281 project files at the time of the reorganization. They exclude deleted files, Git internals, local settings, ignored files, installed dependencies and generated caches.
+Use **Ctrl+F** to look up any filename. They exclude deleted files, Git internals, local settings, ignored files, installed dependencies and generated caches.
 
 [Root](#root) / [Frontend](#frontend) / [Backend](#backend) / [Models](#models) / [Data](#data) / [Datasets](#datasets) / [Scripts](#scripts) / [Docs](#docs) / [Archive](#archive)
 
@@ -47,19 +62,19 @@ Use **Ctrl+F** to look up any filename. The tables cover 281 project files at th
 
 ## Frontend
 
-### `frontend/`
+### `frontend/pages/`
 
 | File | Purpose |
 | --- | --- |
-| [`admin.html`](../frontend/admin.html) | Shows the administrator interface. |
-| [`chatbot.html`](../frontend/chatbot.html) | Provides the chat interface for investigation questions. |
-| [`fraud-analysis.html`](../frontend/fraud-analysis.html) | Lists companies and filters their risk scores. |
-| [`graph-visualizer.html`](../frontend/graph-visualizer.html) | Displays interactive company networks. |
-| [`index.html`](../frontend/index.html) | Displays dashboard metrics, charts and alerts. |
-| [`invoices.html`](../frontend/invoices.html) | Searches invoices and shows counterparty risk. |
-| [`login.html`](../frontend/login.html) | Hosts the landing, sign-in and registration views. |
-| [`reports.html`](../frontend/reports.html) | Creates, lists, opens and deletes PDF reports. |
-| [`upload.html`](../frontend/upload.html) | Submits datasets and tracks or cancels processing. |
+| [`admin.html`](../frontend/pages/admin.html) | Shows the administrator interface. |
+| [`chatbot.html`](../frontend/pages/chatbot.html) | Provides the chat interface for investigation questions. |
+| [`fraud-analysis.html`](../frontend/pages/fraud-analysis.html) | Lists companies and filters their risk scores. |
+| [`graph-visualizer.html`](../frontend/pages/graph-visualizer.html) | Displays interactive company networks. |
+| [`index.html`](../frontend/pages/index.html) | Displays dashboard metrics, charts and alerts. |
+| [`invoices.html`](../frontend/pages/invoices.html) | Searches invoices and shows counterparty risk. |
+| [`login.html`](../frontend/pages/login.html) | Hosts the landing, sign-in and registration views. |
+| [`reports.html`](../frontend/pages/reports.html) | Creates, lists, opens and deletes PDF reports. |
+| [`upload.html`](../frontend/pages/upload.html) | Submits datasets and tracks or cancels processing. |
 
 ### `frontend/css/`
 
@@ -113,8 +128,6 @@ Use **Ctrl+F** to look up any filename. The tables cover 281 project files at th
 | [`colors.css`](../frontend/static/css/colors.css) | Defines the color palette. |
 | [`company-tooltips.css`](../frontend/static/css/company-tooltips.css) | Styles company information popups. |
 | [`gradients.css`](../frontend/static/css/gradients.css) | Defines gradient backgrounds. |
-| [`landing-effects.css`](../frontend/static/css/landing-effects.css) | Adds visual effects to the landing page. |
-| [`landing.css`](../frontend/static/css/landing.css) | Styles the landing page layout. |
 | [`microinteractions.css`](../frontend/static/css/microinteractions.css) | Defines hover and click feedback. |
 | [`navy-override.css`](../frontend/static/css/navy-override.css) | Overrides colors with a navy palette. |
 | [`reset.css`](../frontend/static/css/reset.css) | Normalizes default browser styling. |
@@ -144,20 +157,8 @@ Use **Ctrl+F** to look up any filename. The tables cover 281 project files at th
 
 | File | Purpose |
 | --- | --- |
-| [`alertsFeed.js`](../frontend/static/js/alertsFeed.js) | Updates the alerts list. |
-| [`analytics.js`](../frontend/static/js/analytics.js) | Loads analytics charts. |
 | [`backend-status-checker.js`](../frontend/static/js/backend-status-checker.js) | Checks backend availability. |
-| [`chart-fallbacks.js`](../frontend/static/js/chart-fallbacks.js) | Provides fallback chart rendering. |
-| [`chartConfig.js`](../frontend/static/js/chartConfig.js) | Defines shared chart settings. |
-| [`companies.js`](../frontend/static/js/companies.js) | Handles company searches and tables. |
-| [`custom-chart-tooltips.js`](../frontend/static/js/custom-chart-tooltips.js) | Customizes chart hover details. |
-| [`dashboard.js`](../frontend/static/js/dashboard.js) | Controls the earlier dashboard. |
-| [`heatmap.js`](../frontend/static/js/heatmap.js) | Renders heatmap data. |
-| [`landing.js`](../frontend/static/js/landing.js) | Handles landing page interactions. |
-| [`networkGraph.js`](../frontend/static/js/networkGraph.js) | Renders company network links. |
-| [`scroll-effects.js`](../frontend/static/js/scroll-effects.js) | Adds scrolling effects. |
 | [`theme.js`](../frontend/static/js/theme.js) | Switches display themes. |
-| [`timeline.js`](../frontend/static/js/timeline.js) | Renders time-based charts. |
 | [`ui-enhancements.js`](../frontend/static/js/ui-enhancements.js) | Adds interface interactions. |
 
 ## Backend
@@ -166,24 +167,34 @@ Use **Ctrl+F** to look up any filename. The tables cover 281 project files at th
 
 | File | Purpose |
 | --- | --- |
-| [`accuracy_model.py`](../backend/accuracy_model.py) | Evaluates model accuracy and loss. |
-| [`analyze_datasets.py`](../backend/analyze_datasets.py) | Profiles the shared sample CSVs in datasets/. |
 | [`app.py`](../backend/app.py) | Runs Flask routes, login, graph scoring, uploads and reports. |
-| [`check_model_accuracy.py`](../backend/check_model_accuracy.py) | Runs a quick model accuracy check. |
 | [`config.py`](../backend/config.py) | Defines shared project settings. |
 | [`gds_analytics.py`](../backend/gds_analytics.py) | Runs NetworkX analysis and optional Neo4j synchronization. |
 | [`main.py`](../backend/main.py) | Mounts the Flask dashboard inside an optional FastAPI server. |
 | [`neo4j_client.py`](../backend/neo4j_client.py) | Manages the Neo4j driver. |
 | [`neo4j_queries.py`](../backend/neo4j_queries.py) | Defines reusable Neo4j queries. |
-| [`prepare_real_data.py`](../backend/prepare_real_data.py) | Prepares company and invoice inputs from the shared sample data. |
 | [`requirements-asgi.txt`](../backend/requirements-asgi.txt) | Lists dependencies for optional ASGI hosting. |
 | [`requirements-research.txt`](../backend/requirements-research.txt) | Lists the wider training and research dependencies. |
-| [`run_pipeline.py`](../backend/run_pipeline.py) | Coordinates the data preparation and training pipeline. |
-| [`scores.py`](../backend/scores.py) | Calculates evaluation scores and feature importance. |
 | [`setup.py`](../backend/setup.py) | Defines the installable Python package. |
-| [`test_runtime_integration.py`](../backend/test_runtime_integration.py) | Tests dashboard workflows on isolated copies of project data. |
-| [`train_from_uploads.py`](../backend/train_from_uploads.py) | Finds a complete uploaded CSV pair and trains a model. |
-| [`train_gnn_model.py`](../backend/train_gnn_model.py) | Builds graph data and trains a GNN. |
+
+### `backend/tools/`
+
+| File | Purpose |
+| --- | --- |
+| [`accuracy_model.py`](../backend/tools/accuracy_model.py) | Evaluates model accuracy and loss. |
+| [`analyze_datasets.py`](../backend/tools/analyze_datasets.py) | Profiles the shared sample CSVs in datasets/. |
+| [`check_model_accuracy.py`](../backend/tools/check_model_accuracy.py) | Runs a quick model accuracy check. |
+| [`prepare_real_data.py`](../backend/tools/prepare_real_data.py) | Prepares company and invoice inputs from the shared sample data. |
+| [`run_pipeline.py`](../backend/tools/run_pipeline.py) | Coordinates the data preparation and training pipeline. |
+| [`scores.py`](../backend/tools/scores.py) | Calculates evaluation scores and feature importance. |
+| [`train_from_uploads.py`](../backend/tools/train_from_uploads.py) | Finds a complete uploaded CSV pair and trains a model. |
+| [`train_gnn_model.py`](../backend/tools/train_gnn_model.py) | Builds graph data and trains a GNN. |
+
+### `backend/tests/`
+
+| File | Purpose |
+| --- | --- |
+| [`test_runtime_integration.py`](../backend/tests/test_runtime_integration.py) | Tests dashboard workflows on isolated copies of project data. |
 
 ### `backend/evaluation/`
 

@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <script src="/js/config.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Reports - InVision</title>
     <link rel="stylesheet" href="/css/style.css">
@@ -306,7 +307,7 @@
                 if (!report) return;
 
                 const element = document.createElement('a');
-                element.href = `/api/reports/download/${reportId}`;
+                element.href = `${api.baseURL}/api/reports/download/${reportId}`;
                 element.download = `${report.id}_${report.name}.pdf`;
                 document.body.appendChild(element);
                 element.click();
@@ -323,7 +324,7 @@
          * View report
          */
         function viewReport(reportId) {
-            window.open(`/api/reports/download/${reportId}?view=1`, '_blank');
+            window.open(`${api.baseURL}/api/reports/download/${reportId}?view=1`, '_blank');
         }
 
         /**

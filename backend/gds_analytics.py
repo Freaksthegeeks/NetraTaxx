@@ -3,7 +3,7 @@ Graph Analytics using NetworkX (client-side) + Neo4j
 No server-side GDS required — runs locally and writes results back to Neo4j.
 """
 
-from neo4j import GraphDatabase
+from neo4j_client import driver
 import networkx as nx
 try:
     import community as community_louvain
@@ -83,13 +83,6 @@ def load_data_to_neo4j(companies_path="companies.csv", invoices_path="invoices.c
                 )
     logger.info("Invoices loaded.")
 
-# Connection configuration from environment variables
-NEO4J_URI = os.environ.get("NEO4J_URI", "neo4j://127.0.0.1:7687")
-NEO4J_USER = os.environ.get("NEO4J_USER", "neo4j")
-NEO4J_PASSWORD = os.environ.get("NEO4J_PASSWORD", "1234567890")
-
-print(f"Using Neo4j URI: {NEO4J_URI} (user: {NEO4J_USER})")
-driver = GraphDatabase.driver(NEO4J_URI, auth=(NEO4J_USER, NEO4J_PASSWORD))
 
 
 def export_company_graph():

@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
+    <script src="/js/config.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Invoices | InVision</title>
 <link rel="stylesheet" href="/css/style.css">
@@ -25,7 +26,7 @@ let page = 0;
 async function show(index) {
   const params = new URLSearchParams({query:el('input').value,status:el('select').value,page:index,page_size:20});
   try {
-    const result = await fetch('/api/search/invoices?' + params);
+    const result = await fetch(window.InVisionConfig.API_PREFIX + '/api/search/invoices?' + params);
     if (result.status === 401) return location.assign('/login');
     if (!result.ok) throw new Error('Unable to load invoices');
     const rows = await result.json();

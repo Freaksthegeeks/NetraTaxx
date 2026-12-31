@@ -35,7 +35,7 @@ class ModelAccuracyEvaluator:
         metrics: Dictionary to store evaluation results
     """
     
-    def __init__(self, model_path=Path(__file__).resolve().parents[1] / 'models/best_model.pt', device=None):
+    def __init__(self, model_path=Path(__file__).resolve().parents[2] / 'models/best_model.pt', device=None):
         """
         Initialize the evaluator.
         
@@ -220,7 +220,7 @@ class ModelAccuracyEvaluator:
         
         print("\n" + "="*70)
     
-    def plot_confusion_matrix(self, save_path=Path(__file__).resolve().parents[1] / 'docs/reports/evaluation/confusion_matrix.png'):
+    def plot_confusion_matrix(self, save_path=Path(__file__).resolve().parents[2] / 'docs/reports/evaluation/confusion_matrix.png'):
         """
         Plot and save confusion matrix heatmap.
         
@@ -248,7 +248,7 @@ class ModelAccuracyEvaluator:
         
         print(f"✓ Confusion matrix saved to {save_path}")
     
-    def plot_metrics_comparison(self, save_path=Path(__file__).resolve().parents[1] / 'docs/reports/evaluation/metrics_comparison.png'):
+    def plot_metrics_comparison(self, save_path=Path(__file__).resolve().parents[2] / 'docs/reports/evaluation/metrics_comparison.png'):
         """
         Plot metrics comparison bar chart.
         
@@ -284,7 +284,7 @@ class ModelAccuracyEvaluator:
         
         print(f"✓ Metrics comparison saved to {save_path}")
     
-    def plot_loss_distribution(self, save_path=Path(__file__).resolve().parents[1] / 'docs/reports/evaluation/loss_distribution.png'):
+    def plot_loss_distribution(self, save_path=Path(__file__).resolve().parents[2] / 'docs/reports/evaluation/loss_distribution.png'):
         """
         Plot loss distribution across predictions.
         
@@ -313,7 +313,7 @@ class ModelAccuracyEvaluator:
         
         print(f"✓ Loss distribution saved to {save_path}")
     
-    def save_report_json(self, save_path=Path(__file__).resolve().parents[1] / 'docs/reports/evaluation/accuracy_report.json'):
+    def save_report_json(self, save_path=Path(__file__).resolve().parents[2] / 'docs/reports/evaluation/accuracy_report.json'):
         """
         Save metrics report as JSON.
         
@@ -338,7 +338,7 @@ class ModelAccuracyEvaluator:
         
         print(f"✓ Report saved to {save_path}")
     
-    def generate_full_report(self, data_loader, model_class=None, output_dir=Path(__file__).resolve().parents[1] / 'docs/reports/evaluation'):
+    def generate_full_report(self, data_loader, model_class=None, output_dir=Path(__file__).resolve().parents[2] / 'docs/reports/evaluation'):
         """
         Generate comprehensive evaluation report with visualizations.
         
@@ -379,7 +379,7 @@ def main():
     Demonstrates how to use the ModelAccuracyEvaluator.
     """
     # Initialize evaluator
-    evaluator = ModelAccuracyEvaluator(model_path=Path(__file__).resolve().parents[1] / 'models/best_model.pt')
+    evaluator = ModelAccuracyEvaluator(model_path=Path(__file__).resolve().parents[2] / 'models/best_model.pt')
     
     # Example: Load model and evaluate
     # Note: You need to provide your actual model class and data loader
@@ -401,7 +401,7 @@ def main():
     evaluator.generate_full_report(
         data_loader=test_loader,
         model_class=GNNFraudDetector,
-        output_dir=Path(__file__).resolve().parents[1] / 'docs/reports/evaluation'
+        output_dir=Path(__file__).resolve().parents[2] / 'docs/reports/evaluation'
     )
     """
     

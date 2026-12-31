@@ -4,7 +4,7 @@
  */
 
 // Configuration
-const REFRESH_INTERVAL = 30000; // Refresh every 30 seconds
+const REFRESH_INTERVAL = window.InVisionConfig.DASHBOARD_REFRESH_MS;
 // Plotly and Leaflet require resolved colors instead of CSS var() expressions.
 const chartPalette = getComputedStyle(document.body);
 const swatch = name => chartPalette.getPropertyValue('--nt-' + name).trim();

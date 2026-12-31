@@ -6,7 +6,7 @@
  */
 
 class APIClient {
-    constructor(baseURL = window.location.origin) {
+    constructor(baseURL = window.location.origin + window.InVisionConfig.API_PREFIX) {
         this.baseURL = baseURL;
         this.token = null;
         this.refreshToken = localStorage.getItem('refresh_token');
@@ -348,7 +348,7 @@ function setCurrentUser(user) {
 }
 
 async function logoutUser() {
-    await fetch('/api/logout', {method: 'POST'});
+    await fetch(api.baseURL + '/api/logout', {method: 'POST'});
     localStorage.removeItem('access_token');
     localStorage.removeItem('refresh_token');
     localStorage.removeItem('current_user');
